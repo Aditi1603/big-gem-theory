@@ -3,3 +3,4 @@ tests/test_carry4_chain
 tests/test_srlc32e
 tests/test_dsp48e2
 *.bin
+*.bin
