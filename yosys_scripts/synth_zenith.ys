@@ -1,0 +1,27 @@
+# Zenith PS Deliverable A: logic synthesis with primitive preservation.
+# Modeled on GEM's documented Step 2 flow (usage.md), modified to
+# blackbox DSP48E2/CARRY4/SRLC32E before flatten/techmap/abc run,
+# so they survive as opaque cells instead of being shredded into AIG.
+
+# Read blackbox stubs as a LIBRARY -- tells Yosys these modules exist
+# but their internals are intentionally hidden.
+read_verilog -sv -lib yosys_scripts/primitives_blackbox.v
+
+# Read the actual design.
+read_verilog -sv yosys_scripts/mixed_test.sv
+
+hierarchy -check -top mixed_test
+
+# --- GEM's documented flow from here, unmodified in structure ---
+synth -flatten -top mixed_test
+techmap
+abc
+# (real flow would pass -liberty path/to/aigpdk_nomem.lib here;
+#  omitted since we don't have that file locally yet)
+
+stat
+
+# Write the netlist as JSON -- this is what the host-side memory
+# formatter (Deliverable A, part 2) will parse to extract the
+# preserved primitive instances.
+write_json yosys_scripts/mixed_test_gatelevel.json
